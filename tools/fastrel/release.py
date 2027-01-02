@@ -209,6 +209,8 @@ def run(o) -> int:
         raise SystemExit(f"--base must be the previous release tag {prev_tag}: reuse is only sound against what it shipped")
     if forge_app.tried() and o.publish:
         raise SystemExit("REFUSED: N3_FORGE_APP is only for trials; what ships is APP in release/forge_app.py")
+    if o.deploy_site and not o.sitelive:
+        raise SystemExit("REFUSED: --deploy-site requires --sitelive DIR")
     if o.bench and o.publish:
         raise SystemExit("--bench runs never publish")
     if fastrel.mod_version() != o.version:
@@ -335,7 +337,7 @@ def run(o) -> int:
 
     def site_stage():
         try:
-            sitefeed.stage(Path(o.sitelive), out, o.version, o.news, stage_dir, o.split_files)
+            sitefeed.stage(Path(o.sitelive) if o.sitelive else None, out, o.version, o.news, stage_dir, o.split_files)
         except BaseException as e:  # noqa: BLE001
             site_err.append(str(e))
         site_staged.set()
@@ -391,7 +393,7 @@ def main(argv=None) -> int:
     a.add_argument("--split-files", action="store_true", help="the updater's single files go to files-vX.Y.Z, players see only what "
                    "they need (release/github-page/DOWNLOADS.md)")
     a.add_argument("--prev-dir", help="the previous release's staged assets (checked against GitHub's digests); else downloaded")
-    a.add_argument("--sitelive", required=True, help="live site source (only fallback/stable3.json is read, the first time stable2.json; written on deploy)")
+    a.add_argument("--sitelive", help="live site source (optional unless --deploy-site; when omitted, validates against the live site feed)")
     a.add_argument("--news", required=True)
     a.add_argument("--notes")
     a.add_argument("--work", default=str(ROOT / "build" / "fastrel-release"))

@@ -101,14 +101,21 @@ def build(raw: bytes, sums: dict, version: str, news: str, sl=None, split_files:
     return out.replace(b"\n", b"\r\n") if nl == b"\r\n" else out
 
 
-def stage(sitelive: Path, out: Path, version: str, news: str, stage_dir: Path, split_files: bool = False) -> Path:
-    src = sitelive / "fallback" / FEED
-    if not src.is_file():  # the first version after 2.0.30 starts from the old list: build() makes it follow the layout
-        src = src.with_name("stable2.json")
-        print(f"no {FEED} on the site yet: the first one is made from {src.name}")
+def stage(sitelive: Path | None, out: Path, version: str, news: str, stage_dir: Path, split_files: bool = False) -> Path:
+    if sitelive is not None:
+        src = sitelive / "fallback" / FEED
+        if not src.is_file():  # the first version after 2.0.30 starts from the old list: build() makes it follow the layout
+            src = src.with_name("stable2.json")
+            print(f"no {FEED} on the site yet: the first one is made from {src.name}")
+        raw = src.read_bytes()
+    else:
+        import urllib.request
+        with urllib.request.urlopen(LIVE, timeout=20) as r:
+            raw = r.read()
+        print(f"no --sitelive: fetched live {LIVE} ({len(raw)} bytes) for manifest validation")
     sums = {ln.split(None, 1)[1].strip(): ln.split()[0]
             for ln in (out / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines() if ln.strip()}
-    data = build(src.read_bytes(), sums, version, news, split_files=split_files)
+    data = build(raw, sums, version, news, split_files=split_files)
     m = json.loads(data)
     updater_validate()(m)  # exactly what every player's updater will run on it
     dst = stage_dir / "fallback" / FEED

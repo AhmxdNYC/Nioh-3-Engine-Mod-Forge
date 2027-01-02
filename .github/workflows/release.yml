@@ -1,0 +1,149 @@
+name: Release (Build & Publish)
+
+# Manual release workflow so any collaborator with Write access can build, test,
+# package, and publish a player release directly from GitHub Actions — no local
+# MSVC/Zig/.NET/PyInstaller setup required.
+#
+# See docs/RELEASING.md for the 3-step release flow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version to release (X.Y.Z, must already match release/VERSION on main)"
+        required: true
+        type: string
+      prev_version:
+        description: "Previous released version (X.Y.Z, e.g. 3.0.5)"
+        required: true
+        type: string
+      news:
+        description: "One-line updater news starting with '<version>: ' (max 240 chars)"
+        required: true
+        type: string
+      notes_file:
+        description: "Release notes path (leave blank for release/notes-v<version>.md)"
+        required: false
+        default: ""
+        type: string
+      reuse_forge:
+        description: "Reuse previous Mod Forge binaries (uncheck if launcher/ changed)"
+        required: false
+        default: true
+        type: boolean
+      publish:
+        description: "Actually publish to GitHub Releases (leave unchecked for a full dry run)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      QG_BUILD_NOWAIT: "1"
+    steps:
+      - name: Checkout repository (full history + tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch release tags
+        shell: pwsh
+        run: git fetch --tags --force
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up .NET 10 SDK (for Mod Forge)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Python build tools (ziglang, PyInstaller, capstone)
+        shell: pwsh
+        run: |
+          py -3 -m pip install --upgrade pip
+          py -3 -m pip install "ziglang==0.16.0" "pyinstaller==6.16.0" capstone
+
+      - name: Create machine-local MSVC x64 shim (tools/msvc/setup_x64.bat)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "tools\msvc" | Out-Null
+          @'
+          @echo off
+          where cl >nul 2>nul && where rc >nul 2>nul && exit /b 0
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" >nul
+          where cl >nul 2>nul || (echo setup_x64: no MSVC x64 tools found & exit /b 1)
+          exit /b 0
+          '@ | Set-Content -Encoding ASCII "tools\msvc\setup_x64.bat"
+
+      - name: Rebuild Nioh3Updater.exe if updater sources changed
+        id: updater
+        shell: pwsh
+        run: |
+          $prevTag = "v${{ inputs.prev_version }}"
+          $changed = git diff --name-only "$prevTag..HEAD" -- tools/updater/updater.py release/install_mod.py release/engine_layout.py tools/updater/build-windows.ps1
+          if ($changed) {
+            Write-Host "Updater inputs changed: $changed"
+            powershell -NoProfile -ExecutionPolicy Bypass -File tools\updater\build-windows.ps1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            "exe=tools/updater/dist/Nioh3Updater.exe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            Write-Host "Updater inputs unchanged since $prevTag; reusing previous Nioh3Updater.exe"
+            "exe=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Run release pipeline (build, test, package, publish, smoke)
+        shell: pwsh
+        run: |
+          $pyExe = (py -3 -c "import sys; print(sys.executable)").Trim()
+          $notes = "${{ inputs.notes_file }}"
+          if ([string]::IsNullOrWhiteSpace($notes)) {
+            $notes = "release/notes-v${{ inputs.version }}.md"
+          }
+          $args = @(
+            "-I", "tools/fastrel/release.py",
+            "--version", "${{ inputs.version }}",
+            "--prev-version", "${{ inputs.prev_version }}",
+            "--split-files",
+            "--news", "${{ inputs.news }}",
+            "--notes", $notes,
+            "--setup-python", $pyExe,
+            "--work", "$env:RUNNER_TEMP/rel-work"
+          )
+          if ("${{ inputs.reuse_forge }}" -eq "true") {
+            $args += "--reuse-forge"
+          }
+          if (-not [string]::IsNullOrWhiteSpace("${{ steps.updater.outputs.exe }}")) {
+            $args += @("--updater-exe", "${{ steps.updater.outputs.exe }}")
+          }
+          if ("${{ inputs.publish }}" -eq "true") {
+            $args += "--publish"
+          }
+          Write-Host "Running: py $($args -join ' ')"
+          & py @args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Commit updated release/released_sources.json on publish
+        if: inputs.publish == true
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if (git status --porcelain release/released_sources.json) {
+            git add release/released_sources.json
+            git commit -m "released_sources.json: record v${{ inputs.version }}"
+            git push origin HEAD:main
+          }
