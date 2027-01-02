@@ -28,7 +28,6 @@ Coming after 3.0:
 
 | What | Progress |
 |---|---|
-| Enemy Encounters / AI update | about 90% |
 | Porting the Nioh 2 Samurai weapons | about 90% |
 | Porting the Nioh 2 exclusive bosses | about 90% |
 | Roguelike mode | possibly |
@@ -89,7 +88,8 @@ Everything is in the main installer above — or grab a **standalone pack** or *
 | **Roguelike** | Clear room after room until you die, or play a Boss run with a card after each boss. | In progress | Not out yet |
 | **Combo Trials** | Record a combo, play it back step by step and share it with a code or small file. | New | [ZIP](https://github.com/AhmxdNYC/Nioh-3-Engine-Mod-Forge/releases/download/mods-latest/Nioh3-Mod-ComboTrials.zip) |
 | **Carnage Select** | Start Battlefield of Carnage at the floor you want. Needs DLC 2. | | [ZIP](https://github.com/AhmxdNYC/Nioh-3-Engine-Mod-Forge/releases/download/mods-latest/Nioh3-Mod-Carnage.zip) |
-| **Enemy Encounters** | Enemies that fight as a group, flank you and punish openings, with extra enemies and ambushes. | In progress | Not out yet |
+| **Enemy Encounters** | Enemies that fight as a group, flank you and punish openings, with extra enemies, new bosses and ambushes. Shift + U turns it on. | New, Off | [ZIP](https://github.com/AhmxdNYC/Nioh-3-Engine-Mod-Forge/releases/download/mods-latest/Nioh3-Mod-EnemyAI.zip) |
+| **Soft Lock** | Without lock-on, your attacks go to the enemy the stick points at. Comes on with Enemy Encounters the first time. | New, Off | [ZIP](https://github.com/AhmxdNYC/Nioh-3-Engine-Mod-Forge/releases/download/mods-latest/Nioh3-Mod-SoftLock.zip) |
 | **Jumpscare** | A small chance that a pack of bosses appears around you. | Off | [ZIP](https://github.com/AhmxdNYC/Nioh-3-Engine-Mod-Forge/releases/download/mods-latest/Nioh3-Mod-Jumpscare.zip) |
 
 ### Combat

@@ -211,6 +211,7 @@ class Blocks(unittest.TestCase):
             for full in data.get("resetKeeps", []):
                 with self.subTest((stem, full)):
                     self.assertIn(tuple(full.split(".")), known_keys(stem))
+        self.assertIn("Spawns.WorldCode", keeps_by_stem.get("Nioh3EnemyAI", []))
 
     def test_areas_of_a_report(self):
         for stem, data in CATALOG.items():

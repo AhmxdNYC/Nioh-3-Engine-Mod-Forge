@@ -55,8 +55,8 @@ CATEGORY_PACKS = (
     (
         "BossModes",
         "Boss Practice & Fight Modes",
-        "Training lab, Boss Rush, Combo Trials, Carnage Select, Jumpscare, and Boss Insert.",
-        ("Training", "BossRush", "ComboTrials", "Carnage", "Jumpscare", "BossInsert"),
+        "Training lab, Boss Rush, Combo Trials, Carnage Select, Enemy Encounters, Soft Lock, Jumpscare, and Boss Insert.",
+        ("Training", "BossRush", "ComboTrials", "Carnage", "EnemyAI", "SoftLock", "Jumpscare", "BossInsert"),
     ),
     (
         "Combat",

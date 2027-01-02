@@ -32,7 +32,7 @@ OURS = {
     "plugins/Nioh3Training.asi": b"dupe", "Mods/Training/Nioh3Training.dll": b"tr", "Mods/Training/Nioh3Training.ini": b"[A]\r\nB=1\r\n",
     "Mods/Training/manifest.ini": b"[Mod]", "Mods/Jumpscare/Nioh3Training.log": b"log", "Mods/DarkRealm/Nioh3DarkRealm.dll": b"dr",
     "Mods/DarkRealm/manifest.ini": b"[Mod]", "Mods/TokoyamiWatch/Nioh3TokoyamiWatch.dll": b"tk", "Mods/PlayerLog/Nioh3PlayerLog.dll": b"pl",
-    "Mods/EnemyAI/Nioh3EnemyAI.dll": b"in 2.0.31, not in 3.0",
+    "Mods/EnemyAI/Nioh3EnemyAI.dll": b"ea",
     "Mods/BossRematch/Nioh3BossRematch.dll": b"br", "Mods/BossRematch/Nioh3BossRematch.ini": b"[B]",
     "Performance/EngineFix/Nioh3EngineFix.dll": b"ef", "Performance/EngineFix/Nioh3EngineFix.ini": b"[Overlay]\r\nFpsCounter=1\r\n",
     "Performance/EngineFix/.shrine-reload": b"x", "Performance/EngineFix/Nioh3EngineFix_pj/pl_win_dgpu_sm68.bin": b"start-up library", "Performance/EngineFix/Nioh3EngineFix.log": b"log",
