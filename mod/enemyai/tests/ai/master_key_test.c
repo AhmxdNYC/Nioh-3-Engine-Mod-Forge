@@ -11,6 +11,8 @@ int main(void) {
     const char* s = 0; char m[160];
     CK(MkSay(1, 1, 0, 0, 0, 1, &s) == 1 && !strcmp(s, MK_NEXT_ON)); N3SwitchText(m, sizeof m, MK_NAME, 1, s); CK(!strncmp(m, "Enemy Encounters: Enabled\n", 26) && strlen(m) < 150);
     CK(MkSay(0, 0, 0, 0, 0, 1, &s) == 0 && !strcmp(s, MK_NEXT_OFF)); N3SwitchText(m, sizeof m, MK_NAME, 0, s); CK(!strncmp(m, "Enemy Encounters: Disabled\n", 27) && strlen(m) < 150);
+    CK(strstr(MK_NEXT_ON, "Rest at a shrine") && strstr(MK_NEXT_ON, "restart the game") && strstr(MK_NEXT_OFF, "Rest at a shrine") && strstr(MK_NEXT_OFF, "restart the game"));   // user 2027-01-02
+    CK(N3SwitchMs("") == 2800 && N3SwitchMs(0) == 2800 && N3SwitchMs(MK_NO_TOOL) == 3500 && N3SwitchMs(MK_NEXT_ON) == 6000 && N3SwitchMs(MK_NEXT_OFF) == 6000);
     CK(MkSay(1, 0, 0, 1, 0, 1, &s) == 1 && strstr(s, "plays with you")); CK(MkSay(1, 0, 0, 0, 1, 1, &s) == 1 && strstr(s, "boss fight"));   // chosen, but it waits: said
     CK(MkSay(1, 0, 0, 0, 0, 1, &s) == 0 && strstr(s, "could not"));   // chosen and not running for no known reason: never "Enabled"
     CK(MkSay(1, 0, 1, 0, 0, 1, &s) == 0 && strstr(s, "After it: Enabled")); CK(MkSay(0, 1, 1, 0, 0, 1, &s) == 1 && strstr(s, "After it: Disabled"));   // a run decides: what is true now

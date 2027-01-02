@@ -7,8 +7,8 @@
 // only while the game is in front; not while the mod menu is open. U alone does nothing; Shift+U is kept from the game like every Shift shortcut of ours. Pure part: MkSay (tests/ai/master_key_test.c).
 #pragma once
 #define MK_NAME "Enemy Encounters"
-#define MK_NEXT_ON "All extra enemies and changed bosses are back after your next rest."
-#define MK_NEXT_OFF "The last extra enemies and changed bosses leave with your next rest."
+#define MK_NEXT_ON "Rest at a shrine to bring in the new enemies and bosses. If that doesn't work, restart the game."
+#define MK_NEXT_OFF "Rest at a shrine to bring back the normal enemies and bosses. If that doesn't work, restart the game."
 #define MK_NO_TOOL "One of its tools is missing (Mods\\Tools)."
 #define MK_NO_FILE "It is off on the Mods page, and Nioh3Engine.ini could not be written."
 enum { MK_NOTHING, MK_SAY_TOOL, MK_FLIP, MK_MOD_ON };
