@@ -1,7 +1,6 @@
 # Contributing
 
-Help is welcome, especially with **decompiling**: giving names and descriptions to the game's code in
-[`symbols/symbols.tsv`](symbols/symbols.tsv). Bug reports and hardware test results for the mods are welcome too.
+Help with the mods is welcome: bug reports, hardware test results and fixes.
 
 ## Ground rules
 
@@ -10,21 +9,6 @@ Help is welcome, especially with **decompiling**: giving names and descriptions 
 - Everything is for **Steam Nioh 3 v2.02** (PE timestamp `0x6AA7C106`, SizeOfImage `0x52FB000`).
   Addresses from any other version do not belong in `symbols.tsv`.
 - Be honest about certainty. A guess is fine as long as it is marked `low`.
-
-## Decompiling: get set up
-
-1. **Your own copy of the game, v2.02.** The shipped `Nioh3.exe` is wrapped in Steam's DRM stub, so disassemblers
-   see encrypted code. Analyse a decrypted copy made from **your own install**: run
-   `tools\progress\dump_nioh3.py` while the game sits at the title screen. It writes a memory-layout dump
-   (file offset equals RVA), the same layout this project uses. Keep it on your machine; do not share it.
-2. **A disassembler.** Ghidra (free), IDA, or x64dbg for live debugging.
-3. **Load the existing names** so you start from what is already known:
-   - Ghidra: copy [`symbols/ghidra/N3ApplySymbols.java`](symbols/ghidra/N3ApplySymbols.java) into your script folder,
-     run it from the Script Manager, pick `symbols.tsv`, then save. Re-running it is safe; it updates its own labels.
-   - IDA / x64dbg: use the exports in the `nioh3-symbols-v2.02.zip` release (or build them with
-     `py symbols/build_exports.py`).
-
-Rows are **RVAs** (offsets from the image base), so they work whatever base your tool picks.
 
 ## Catch up on what we know
 
@@ -79,7 +63,7 @@ Good first contributions:
 2. Run `py symbols/build_exports.py`. It rejects bad rows (duplicate names or addresses, RVAs outside the image,
    bad kinds) and regenerates the exports.
 3. Open a pull request. In each row's `description` say what the code does, and in `source` say how you know
-   (for example `decompiled`, `x64dbg breakpoint`, or a link to your write-up). Small PRs review faster.
+   (for example `x64dbg breakpoint`, or a link to your write-up). Small PRs review faster.
 
 Longer findings (how a subsystem works, a structure layout, a performance discovery) can go in `docs/subsystems/`
 as a Markdown file in the same style as the existing ones.

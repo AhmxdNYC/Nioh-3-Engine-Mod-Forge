@@ -10,7 +10,7 @@ may need a game file you cannot rebuild from your own install.
 Source cited here is the v1.8.39 tree. Paths are repo-relative and carry no line numbers. Where a file exists in that
 tree but not yet in this public copy, it is marked. See
 [PUBLIC_EXCLUSIONS.md](../../PUBLIC_EXCLUSIONS.md) for what never ships (game bytes, decompiled dumps, text tables) and
-[CONTRIBUTING.md](../../CONTRIBUTING.md) for the decompiling side. The map of the code under test is
+[CONTRIBUTING.md](../../CONTRIBUTING.md) for how to contribute. The map of the code under test is
 [docs/code-map.md](../code-map.md).
 
 ## 1. Layers at a glance

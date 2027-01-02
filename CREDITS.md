@@ -52,7 +52,7 @@ Every mod, tool, article and thread this work used, and what it was used for.
 - **[Avalonia UI](https://github.com/AvaloniaUI/Avalonia)** (MIT): cross-platform UI framework powering Mod Forge on Windows and Linux.
 - **[libdeflate](https://github.com/ebiggers/libdeflate)** by [Eric Biggers](https://github.com/ebiggers) (MIT): fast zlib decompression used by Fast Loading & Asset Streaming.
 - **[stb](https://github.com/nothings/stb)** (`stb_truetype`, `stb_image`, `stb_image_write`, public domain / MIT) and **[Selawik](https://github.com/microsoft/Selawik)** (Microsoft, SIL OFL 1.1): font rasterization, image loading, and font for the in-game menu.
-- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** (NSA): disassembly and decompilation of the whole game.
+- **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** (NSA): code analysis.
 - **[Iced](https://github.com/icedland/iced)**: x86 assembler/disassembler used by our external patcher.
 - **[PresentMon](https://github.com/GameTechDev/PresentMon)** (Intel): the fps / frame-time / CPU / GPU numbers in the benchmarks.
 - **[Radeon GPU Profiler / Developer Tool Suite](https://github.com/GPUOpen-Tools/radeon_gpu_profiler)** (AMD): the GPU frame capture.

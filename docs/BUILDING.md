@@ -4,7 +4,7 @@ How to build each module, rebuild only what you changed, run the tests that matt
 through. Everything here comes from the build scripts in this repo. When a script and this page disagree, the script
 is right; please open an issue so this page gets fixed.
 
-Related: [CONTRIBUTING.md](../CONTRIBUTING.md) covers the decompiling workflow and pull requests.
+Related: [CONTRIBUTING.md](../CONTRIBUTING.md) covers how to contribute and pull requests.
 [docs/engineer/SETUP.md](engineer/SETUP.md) has background on mod layout, ini files and logs; this page replaces its
 toolchain and build sections. [docs/engineer/TESTS.md](engineer/TESTS.md) maps the test system.
 [PUBLIC_EXCLUSIONS.md](../PUBLIC_EXCLUSIONS.md) lists what must never be committed.

@@ -8,7 +8,7 @@ since split into 48 modules: Core with its loader, 16 tools and 31 mods ([ARCHIT
 section below says "next to the `.asi`", read "in the module's own folder". For the current toolchain, build commands,
 incremental builds and tests, use [docs/BUILDING.md](../BUILDING.md). It replaces sections 2.3, 4 and 4.6 below where
 they differ.
-**Read next.** [CONTRIBUTING.md](../../CONTRIBUTING.md) (decompiling workflow), [PUBLIC_EXCLUSIONS.md](../../PUBLIC_EXCLUSIONS.md)
+**Read next.** [CONTRIBUTING.md](../../CONTRIBUTING.md) (how to contribute), [PUBLIC_EXCLUSIONS.md](../../PUBLIC_EXCLUSIONS.md)
 (what must never be committed), [docs/code-map.md](../code-map.md), [ARCH-TOOL.md](ARCH-TOOL.md) (links between modules, live warnings), [research/README.md](../../research/README.md).
 
 ---
