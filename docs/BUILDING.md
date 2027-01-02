@@ -116,6 +116,7 @@ $env:QG_BUILD_NOWAIT = '1'            # see the env var table in section 4
 | SoulCores | `mod\soulcores\build.bat` | zig | `build\Nioh3SoulCores.dll` | `Mods\SoulCores\Nioh3SoulCores.dll` |
 | BossRush | `mod\bossrush\build.bat` | zig | `build\Nioh3BossRush.dll` | `Mods\BossRush\Nioh3BossRush.dll` |
 | BossInsert | `mod\bossinsert\build.bat` | zig | `build\Nioh3BossInsert.dll` | `Mods\BossInsert\Nioh3BossInsert.dll` |
+| EnemyAI | `mod\enemyai\build.bat` | zig | `build\Nioh3EnemyAI.dll` | `Mods\EnemyAI\Nioh3EnemyAI.dll` |
 | StyleMeter | `mod\stylemeter\build.bat` | zig | `build\Nioh3StyleMeter.dll` | `Mods\StyleMeter\Nioh3StyleMeter.dll` |
 | FrameMeter | `mod\framemeter\build.bat` | zig | `build\Nioh3FrameMeter.dll` | `Mods\FrameMeter\Nioh3FrameMeter.dll` |
 | DpsMeter | `mod\dpsmeter\build.bat` | zig | `build\Nioh3DpsMeter.dll` | `Mods\DpsMeter\Nioh3DpsMeter.dll` |
