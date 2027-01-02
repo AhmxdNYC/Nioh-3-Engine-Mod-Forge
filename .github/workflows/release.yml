@@ -35,6 +35,11 @@ on:
         required: false
         default: false
         type: boolean
+      triggered_by:
+        description: "Nickname to show in Discord 'Triggered By' (leave blank for your GitHub username)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -51,6 +56,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       QG_BUILD_NOWAIT: "1"
       DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+      RELEASE_ACTOR: ${{ inputs.triggered_by || github.actor }}
     steps:
       - name: Checkout repository (full history + tags)
         uses: actions/checkout@v4

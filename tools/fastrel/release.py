@@ -198,7 +198,7 @@ def source_gate() -> None:
 
 def run(o) -> int:
     tl = Timeline()
-    discord = discord_hook.DiscordNotifier(getattr(o, "discord_webhook", None))
+    discord = discord_hook.DiscordNotifier(getattr(o, "discord_webhook", None), actor=getattr(o, "triggered_by", ""))
     work = Path(o.work)
     work.mkdir(parents=True, exist_ok=True)
     logs = work / "fastrel"
@@ -424,6 +424,7 @@ def main(argv=None) -> int:
     a.add_argument("--bench", action="store_true", help="timing run: any --base, never publishes")
     a.add_argument("--timings")
     a.add_argument("--discord-webhook", default="", help="Discord webhook URL for automated release updates (or set DISCORD_RELEASE_WEBHOOK)")
+    a.add_argument("--triggered-by", default="", help="Display nickname for Discord Triggered By (or set RELEASE_ACTOR)")
     o = a.parse_args(argv)
     return run(o)
 

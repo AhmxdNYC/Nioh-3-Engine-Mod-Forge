@@ -54,13 +54,15 @@ def _run_url() -> str:
     return f"{srv}/{repo}/actions/runs/{rid}" if srv and repo and rid else ""
 
 
-def _actor() -> str:
-    return os.environ.get("GITHUB_ACTOR") or os.environ.get("USERNAME") or os.environ.get("USER") or "local"
+def _actor(override: str = "") -> str:
+    """Display name for Discord: explicit nickname -> RELEASE_ACTOR -> GITHUB_ACTOR -> 'maintainer' (never leaks local OS username)."""
+    return (override or os.environ.get("RELEASE_ACTOR") or os.environ.get("GITHUB_ACTOR") or "maintainer").strip()
 
 
 class DiscordNotifier:
-    def __init__(self, url: str | None = None):
+    def __init__(self, url: str | None = None, actor: str = ""):
         self.url = (url or os.environ.get("DISCORD_RELEASE_WEBHOOK") or "").strip()
+        self.actor = _actor(actor)
 
     @property
     def enabled(self) -> bool:
@@ -156,7 +158,7 @@ class DiscordNotifier:
         fields = [
             {"name": "Version", "value": f"`v{prev_version}` -> `v{version}`", "inline": True},
             {"name": "Mode", "value": f"**{mode}**", "inline": True},
-            {"name": "Triggered By", "value": f"`{_actor()}`", "inline": True},
+            {"name": "Triggered By", "value": f"`{self.actor}`", "inline": True},
             {"name": "Pipeline Scope", "value": scope, "inline": False},
             {"name": f"Rebuilding ({len(affected)} module(s))", "value": rebuilding, "inline": False},
             {"name": "Mod Forge", "value": "Reused" if reuse_forge else "Rebuilding (Win + Linux)", "inline": True},
@@ -329,8 +331,11 @@ def _send_mock(url: str) -> int:
 def main(argv=None) -> int:
     a = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     a.add_argument("--discord-webhook", default="")
+    a.add_argument("--triggered-by", default="", help="Display nickname for Triggered By (or set RELEASE_ACTOR)")
     a.add_argument("--mock", action="store_true", help="Send a realistic mock release sequence to the webhook")
     o = a.parse_args(argv)
+    if o.triggered_by:
+        os.environ["RELEASE_ACTOR"] = o.triggered_by
     if o.mock:
         return _send_mock(o.discord_webhook or os.environ.get("DISCORD_RELEASE_WEBHOOK", ""))
     a.print_help()
