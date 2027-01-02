@@ -210,11 +210,11 @@ Your saves, their backups and mods by others are never touched. Game files chang
 
 ## For developers
 
-All source code is here, with more than 16,000 named functions of the game's engine.
+All source code is here.
 
 - [How it is built](docs/dev/ARCHITECTURE.md) and [setting up](docs/engineer/README.md)
 - [Performance changes](docs/PERFORMANCE_CHANGES.md), [benchmarks](docs/BENCHMARKS.md) and [the Nioh 3 performance guide](docs/NIOH_3_PERFORMANCE.md)
-- [Symbol database](symbols/) for Ghidra, IDA and x64dbg, and [research notes](research/)
+- [Research notes](research/)
 - [How to help](CONTRIBUTING.md), [open work](TODO.md) and [what is left out here, and why](PUBLIC_EXCLUSIONS.md)
 
 ## Credits
