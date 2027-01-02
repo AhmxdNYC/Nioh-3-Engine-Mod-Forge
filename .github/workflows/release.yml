@@ -50,6 +50,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       QG_BUILD_NOWAIT: "1"
+      DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
     steps:
       - name: Checkout repository (full history + tags)
         uses: actions/checkout@v4

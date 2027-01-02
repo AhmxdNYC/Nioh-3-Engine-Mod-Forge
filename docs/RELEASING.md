@@ -27,3 +27,4 @@ Any collaborator with **Write** access can publish a release directly from GitHu
    - Stages `Nioh3-Setup.exe`, `Nioh3-Setup-Linux.pyz`, `Nioh3-X.Y.Z-manual-setup.zip`, `Nioh3-X.Y.Z-linux.zip`, and individual mod zips, and runs the launch gate + updater smoke test.
    - Publishes `vX.Y.Z` (Latest), `files-vX.Y.Z`, and `mods-latest` with full SHA-256 digest checks, and records the commit in `release/released_sources.json`.
    - The update site (`nioh3-mod-feedback.vercel.app`) automatically reads GitHub's `Latest` release within ~15 minutes — no site deploy is needed unless a brand-new mod was added or removed (changing the file list in `fallback/stable3.json`).
+   - Automated progress embeds (start/plan, build & test results + timings, packaging, and final release link + patch notes) are posted to the contributor Discord channel via the `DISCORD_RELEASE_WEBHOOK` repository secret (never committed to git).

@@ -40,6 +40,7 @@ sys.path.insert(0, str(HERE))
 import fastrel  # noqa: E402
 sys.path.insert(0, str(fastrel.ROOT / "release"))
 import forge_app  # noqa: E402
+import discord_hook  # noqa: E402
 import package  # noqa: E402
 import sitefeed  # noqa: E402
 import smoke  # noqa: E402
@@ -197,6 +198,7 @@ def source_gate() -> None:
 
 def run(o) -> int:
     tl = Timeline()
+    discord = discord_hook.DiscordNotifier(getattr(o, "discord_webhook", None))
     work = Path(o.work)
     work.mkdir(parents=True, exist_ok=True)
     logs = work / "fastrel"
@@ -248,6 +250,7 @@ def run(o) -> int:
         fastrel.setup_shards(jobs, logs, env)
     quarantine = fastrel.load_json("quarantine.json").get("jobs", {})
     tl.add("setup+plan", s)
+    discord.notify_start(o.version, o.prev_version, o.publish, info, jobs, o.reuse_forge, bool(o.updater_exe))
 
     # ---------------------------------------------------------------- build + test, package overlapped with the tests
     s_build = time.time()
@@ -308,6 +311,7 @@ def run(o) -> int:
             state["pkg_report"] = package.stage(prev, o.prev_version, o.version, out, set(info["affected"]), exe, linux,
                                                 o.setup_python, prev_sums=prev_sums, updater_exe=o.updater_exe)
             tl.add("package", s)
+            discord.notify_packaged(o.version, time.time() - s, state["pkg_report"])
         except BaseException as e:  # noqa: BLE001 - reported below, stops the pipeline
             state["pkg_err"] = f"package: {e}"
     pt = threading.Thread(target=pack)
@@ -319,16 +323,19 @@ def run(o) -> int:
             state["pkg_err"] = state["pkg_err"] or f"never ran: {sorted(builds)}"
     builds_done.set()
     tl.add("build+test", s_build)
+    discord.notify_tests(o.version, jobs, time.time() - s_build)
     bad = [j for j in jobs if j.status in ("FAIL", "TIMEOUT", "BLOCKED")]
     pt.join()
     for j in sorted(jobs, key=lambda j: j.id):
         print(f"  {j.status:<11} {j.secs:7.0f} s  {j.id}{(' - ' + j.why) if j.why else ''}")
     if bad:
-        print("FAILED: " + ", ".join(j.id for j in bad) + " - nothing published")
-        return finish(o, tl, 1)
+        err = "FAILED: " + ", ".join(j.id for j in bad) + " - nothing published"
+        print(err)
+        return finish(o, tl, 1, discord=discord, error=err)
     if state["pkg_err"]:
-        print("FAILED: " + state["pkg_err"])
-        return finish(o, tl, 1)
+        err = "FAILED: " + state["pkg_err"]
+        print(err)
+        return finish(o, tl, 1, discord=discord, error=err)
 
     # ---------------------------------------------------------------- publish || site staging; deploy at verify; smoke
     stage_dir = work / "site-stage"
@@ -349,15 +356,17 @@ def run(o) -> int:
     try:
         publish_step(o, out)
     except SystemExit as e:
-        print(f"FAILED: {e}")
+        err = f"FAILED: {e}"
+        print(err)
         st.join()
-        return finish(o, tl, 1)
+        return finish(o, tl, 1, discord=discord, error=err)
     tl.add("publish", s_pub)
     s_dep = time.time()
     st.join()
     if site_err:
-        print("FAILED site staging: " + site_err[0])
-        return finish(o, tl, 1)
+        err = "FAILED site staging: " + site_err[0]
+        print(err)
+        return finish(o, tl, 1, discord=discord, error=err)
     deploy_hook(o, stage_dir)
     tl.add("site (staged during publish, deploy after verify)", s_pub, None)
     tl.rows[-1]["deploy_start"] = round((s_dep - tl.t0) / 60, 3)
@@ -369,7 +378,7 @@ def run(o) -> int:
     else:
         ok = smoke.smoke(prev_zip, work / "smoke", out, stage_dir / "fallback" / sitefeed.FEED, expect=o.version)
     tl.add("smoke", s_sm)
-    return finish(o, tl, 0 if ok else 1)
+    return finish(o, tl, 0 if ok else 1, discord=discord, error="" if ok else "Updater smoke test failed")
 
 
 def smoke_start(prev: Path, prev_version: str, out: Path, version: str) -> Path:
@@ -378,11 +387,14 @@ def smoke_start(prev: Path, prev_version: str, out: Path, version: str) -> Path:
     return out / forge_app.manual_zip(version) if forge_app.replaced_by_setup(prev_version) else forge_app.released_manual_zip(prev, prev_version)
 
 
-def finish(o, tl, rc) -> int:
+def finish(o, tl, rc, discord=None, error: str = "") -> int:
     total = round((time.time() - tl.t0) / 60, 3)
     print(f"TOTAL {total} min, exit {rc}")
     if o.timings:
         Path(o.timings).write_text(json.dumps(dict(stages=tl.rows, total=total, rc=rc), indent=1), encoding="utf-8")
+    if discord is not None:
+        notes = Path(o.notes or ROOT / f"release/notes-v{o.version}.md")
+        discord.notify_done(o.version, o.publish, rc, tl.rows, total, notes_path=notes, news=o.news, error=error)
     return rc
 
 
@@ -411,6 +423,7 @@ def main(argv=None) -> int:
     a.add_argument("--deploy-site", action="store_true", help="with --publish: deploy the site right after the upload check")
     a.add_argument("--bench", action="store_true", help="timing run: any --base, never publishes")
     a.add_argument("--timings")
+    a.add_argument("--discord-webhook", default="", help="Discord webhook URL for automated release updates (or set DISCORD_RELEASE_WEBHOOK)")
     o = a.parse_args(argv)
     return run(o)
 
