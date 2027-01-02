@@ -20,8 +20,8 @@ BACKUPS = "Backup"
 JOURNAL = "moved.json"
 NOTE = "READ ME - old mod files.txt"
 PARKED = r"(?:\.(?:mod-off|shrine-off|shrine-vanilla-off)(?:\.\d+)?)?"
-# Ours, but not in this version: 2.0.31 and before had an Enemy AI part, versions to try had both.
-NOT_SHIPPED = ("EnemyAI", "Roguelike")
+# Ours, but not in this version: versions to try had it.
+NOT_SHIPPED = ("Roguelike",)
 # Everything we write starts with one of these, then the name ends or goes on with . _ - (Nioh3Training_learned.ini, ...).
 STEMS = tuple(sorted({Path(dll).stem for dll in install_mod.MODULE_DLL.values()}
                      | {"Nioh3" + old for old, _ in install_mod.REPLACED} | {"Nioh3" + old for old in NOT_SHIPPED}

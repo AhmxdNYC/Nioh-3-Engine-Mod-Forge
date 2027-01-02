@@ -14,9 +14,9 @@ GAME = {"W", "A", "S", "D", "E", "F", "R", "C", "T", "G", "M", "Z", "X", "1", "2
 # Steam's screenshot, ReShade's menu, the photo key, Game Bar / NVIDIA / AMD / Discord use Win, Alt or Ctrl+Shift combinations
 OTHERS = {"F12": "Steam screenshot", "HOME": "ReShade"}
 # [ini section] key of an ini that is a shortcut without a [Hotkey] block
-MORE = [("tools/menu", "Nioh3Menu.ini", None, "Key"),
+MORE = [("enemyai", "Nioh3EnemyAI.ini", "Spawns", "BossTravelKey"), ("tools/menu", "Nioh3Menu.ini", None, "Key"),
         ("tools/menu", "Nioh3Menu.ini", None, "OverlayKey"), ("tools/menu", "Nioh3Menu.ini", None, "KeyTripleTap")]
-NEW = {("Nioh3CamKiProbe", "CamZoomKey"): "Y", ("stylemeter", "HotKey"): "L"}
+NEW = {("enemyai", "SwitchKey"): "U", ("Nioh3CamKiProbe", "CamZoomKey"): "Y", ("stylemeter", "HotKey"): "L"}
 
 
 def code(text):

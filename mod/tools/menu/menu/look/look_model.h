@@ -55,6 +55,8 @@ inline bool IsKeyRow(int id) {
 inline bool IsTabOrderRow(int id) { return id >= kTabOrderRowFirst && id < kTabOrderRowFirst + kTabOrderRowMax; }
 inline bool InCard(int i) { return !modtabs::CardOf(i).empty(); }
 inline bool IsModSwitch(int id) { return id >= kModsOnFirst && id < kModsOnFirst + kModsOnMax; }
+// A mod's switch on the page of another mod (Key=switch.X, In=page.<that mod>): a plain switch among that page's settings, not a card of the Mods page.
+inline const pagedata::Page* GuestSwitch(int id) { return IsModSwitch(id) && g_pages.page == pModPage ? modtabs::GuestOn(g_modTab, id - kModsOnFirst) : nullptr; }
 
 inline uint8_t ModCardIcon(int i) {
     cardfilter::ModTraits mt;
@@ -133,7 +135,15 @@ inline lookview::Row FromBody(const ::menu::Row& b) {
         if (!strcmp(b.tech, "(not loaded)")) in.tech = "";  // the page says it once, on top
     }
     lookview::Row r = lookview::FromText(in);
-    if (IsModSwitch(id)) {
+    if (const pagedata::Page* guest = GuestSwitch(id)) {
+        const int i = id - kModsOnFirst;
+        r.kind = N3MU_ROW_SWITCH;
+        r.on = i >= (int)modtabs::g_on.size() || modtabs::g_on[(size_t)i] != 0;
+        r.flags |= r.on ? 0u : (uint32_t)N3MU_F_DIM;
+        r.value.clear();
+        r.warn.clear();
+        r.note = !ModWarns(i, &r.warn) && LiveNotLoaded(i) ? "Not loaded" : guest->p.note;
+    } else if (IsModSwitch(id)) {
         const int i = id - kModsOnFirst;
         const bool isOn = i >= (int)modtabs::g_on.size() || modtabs::g_on[(size_t)i] != 0;
         const bool canExp = CanExpandMod(i);
@@ -583,7 +593,7 @@ inline bool Build(View& v, unsigned W, unsigned H, ULONGLONG t, const char* hold
     else if (localToast[0]) v.toast = localToast;
     for (const lookview::Row& r : v.rows) {
         if (!(r.flags & N3MU_F_SELECTED)) continue;
-        if (IsModSwitch(r.id)) {
+        if (IsModSwitch(r.id) && !GuestSwitch(r.id)) {
             const int mi = r.id - kModsOnFirst;
             v.helpTitle = r.value.empty() ? r.label : r.label + "  " + r.value;
             v.helpSub = !r.note.empty() ? r.note : ModSectionName(mi);

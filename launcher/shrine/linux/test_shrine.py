@@ -968,7 +968,7 @@ class Layout2(Base):
         self.assertNotIn("Nioh3Engine.asi", mods)
         for ih in ("DarkRealm", "TokoyamiWatch", "PlayerLog"):
             self.assertNotIn(f"Mods/{ih}", mods)
-        for own, part in (("BossInsert", "subpack:combat"), ("EnemyAI", "")):  # both have a card; Enemy AI does not ship, so it has no group
+        for own, part in (("BossInsert", "subpack:combat"), ("EnemyAI", "subpack:combat")):  # both have a card
             self.assertIn(f"Mods/{own}", mods)
             self.assertEqual(mods[f"Mods/{own}"].sub_pack_id, part)
         self.assertIn("Mods/StyleMeter", mods)

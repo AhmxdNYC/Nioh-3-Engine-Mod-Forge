@@ -2,7 +2,7 @@
  "_comment": "fastrel.py suites. module = runs when that module is affected (after its build); always = every run; in_build_of = already run by that module's build.bat gate when it is built; watch = also runs when a changed path starts with one of these; menu = also runs when the in-game menu changed, wherever its folder is (mod/Nioh3EngineFix/tests/menu_src.ini); pattern = a dump pattern test (SKIP detection); when=launcher = only when launcher/shrine changed or --full; protects = one plain sentence, required, shown by tools/arch (arch.py checks); group = its heading there when the id does not say it (tools/arch/archlib/checks.py); needs_file = SKIP when that build output is absent; all_built = runs every module's DLL together: after every build of this run, and modules never built in this checkout are built for it.",
  "one_mod": {
   "_comment": "fastrel.py one_mod(): only one mod changed. why = this suite is left out then, in words a player understands, except when the changed mod is in reads: its folder, has:FILE (it has that file), says:TEXT (its manifest has that text), changed:FILE (that file of it changed). A suite that is not here runs. args = it runs with these added: {folder} = the mod, {cases} = its mod mix cases. No check of the links between mods may be here (tools/fastrel/tests/test_one_mod.py).",
-  "forge:core_tests": {"reads": ["bossrush", "stylemeter", "Nioh3Training", "combotrials", "carnage", "attacknames", "Nioh3CamKiProbe", "skiploadprompt", "Nioh3EngineFix", "diagnostics", "fpsshader", "framepacing", "streaming", "says:[Feature]", "says:[Hotkey]", "changed:Nioh3*.ini"], "why": "Mod Forge's code did not change, and the changed manifest has a quick check of its own"},
+  "forge:core_tests": {"reads": ["enemyai", "bossrush", "stylemeter", "Nioh3Training", "combotrials", "carnage", "attacknames", "Nioh3CamKiProbe", "skiploadprompt", "Nioh3EngineFix", "diagnostics", "fpsshader", "framepacing", "streaming", "says:[Feature]", "says:[Hotkey]", "changed:Nioh3*.ini"], "why": "Mod Forge's code did not change, and the changed manifest has a quick check of its own"},
   "forge-linux:test_shrine": {"reads": ["combotrials", "Nioh3EngineFix", "says:[Feature]", "says:[Hotkey]", "changed:Nioh3*.ini"], "why": "Mod Forge's code did not change, and the changed manifest has a quick check of its own"},
   "forge:theme": {"reads": [], "why": "Mod Forge's code did not change"},
   "updater:unit": {"reads": [], "why": "the updater's code did not change"},
@@ -14,7 +14,7 @@
   "contracts:cross_module": {"reads": ["bossrush", "stylemeter", "soulcores", "Nioh3Training", "streaming", "Nioh3EngineFix"], "why": "none of the mods in this test changed"},
   "anybuild:tables": {"reads": ["has:rvas.json"], "why": "the changed mod has no table of game places"},
   "mods:tables_every_version": {"reads": ["has:rvas.json"], "why": "the changed mod has no table of game places"},
-  "anybuild:Training:test_anybuild_patterns": {"reads": ["Nioh3Training", "artsproficiency", "bossinsert", "combatcolors", "combatflow", "dpsmeter", "framemeter", "jumpscare", "playerlog", "soulcores", "stylemeter", "tokoyamiwatch", "weather"], "why": "it reads the changed mod nowhere"},
+  "anybuild:Training:test_anybuild_patterns": {"reads": ["Nioh3Training", "artsproficiency", "bossinsert", "combatcolors", "combatflow", "dpsmeter", "enemyai", "framemeter", "jumpscare", "playerlog", "soulcores", "stylemeter", "tokoyamiwatch", "weather"], "why": "it reads the changed mod nowhere"},
   "anybuild:EngineFix:test_anybuild_sites": {"reads": ["Nioh3EngineFix", "fpsshader", "framepacing"], "why": "it tests how Engine Fix finds its places in the game, and that did not change"},
   "anybuild:EngineFix:test_anybuild_boot_patterns": {"reads": ["Nioh3EngineFix"], "why": "it tests how Engine Fix finds its places in the game, and that did not change"},
   "anybuild:EngineFix:test_anybuild_menu_sites": {"reads": ["Nioh3EngineFix"], "why": "it tests how Engine Fix finds its places in the game, and that did not change"},
@@ -27,6 +27,7 @@
   "anybuild:attacknames:an_patterns_test": {"reads": ["attacknames"], "why": "it tests how Attack Names finds its places in the game, and that did not change"},
   "anybuild:combotrials:ct_patterns_test": {"reads": ["Nioh3Training", "combotrials"], "why": "it tests how Combo Trials finds its places in the game, and that did not change"},
   "anybuild:heaviermove:hm_patterns_test": {"reads": ["heaviermove"], "why": "it tests how Heavier Movement finds its places in the game, and that did not change"},
+  "anybuild:softlock:sl_patterns_test": {"reads": ["softlock"], "why": "it tests how Soft Lock finds its places in the game, and that did not change"},
   "anybuild:combatflow:cn_patterns_test": {"reads": ["combatflow"], "why": "it tests how Combat Flow finds its places in the game, and that did not change"},
   "anybuild:combatflow:wd_patterns_test": {"reads": ["combatflow"], "why": "it tests how Combat Flow finds its places in the game, and that did not change"},
   "anybuild:tools/testkit:patterns": {"reads": [], "why": "it tests how the test kit finds its places in the game, and that did not change"},
@@ -373,6 +374,19 @@
    ],
    "always": true,
    "in_build_of": "heaviermove",
+   "pattern": true,
+   "est": 10
+  },
+  {
+   "id": "anybuild:softlock:sl_patterns_test",
+   "protects": "Soft Lock finds the places where the game turns an attack and reads a direction with a button, on every game version there is a dump of.",
+   "cmd": [
+    "{py}",
+    "-I",
+    "mod/softlock/tests/sl_patterns_test.py"
+   ],
+   "always": true,
+   "in_build_of": "softlock",
    "pattern": true,
    "est": 10
   },
@@ -2639,6 +2653,46 @@
     "mod/shared/tests/"
    ],
    "module": "heaviermove",
+   "pattern": true,
+   "est": 45
+  },
+  {
+   "id": "EnemyAI:run_code_ready",
+   "protects": "Enemy AI starts only when the game has unpacked all of its code, so no enemy setting is off for the session, and a missing check spot does not hold it up.",
+   "cmd": [
+    "{py}",
+    "-I",
+    "mod/enemyai/tests/run_code_ready.py"
+   ],
+   "watch": [
+    "mod/shared/code_ready.h",
+    "mod/common/gamerva.h",
+    "mod/common/code_wait.h",
+    "mod/common/rvas_gen.h",
+    "mod/shared/code_settle.h",
+    "mod/shared/tests/"
+   ],
+   "module": "enemyai",
+   "pattern": true,
+   "est": 45
+  },
+  {
+   "id": "SoftLock:run_code_ready",
+   "protects": "Soft Lock starts only when the game has unpacked all of its code, so nothing it needs is lost for the session, and a missing check spot does not hold it up.",
+   "cmd": [
+    "{py}",
+    "-I",
+    "mod/softlock/tests/run_code_ready.py"
+   ],
+   "watch": [
+    "mod/shared/code_ready.h",
+    "mod/common/code_wait.h",
+    "mod/common/gamerva.h",
+    "mod/common/rvas_gen.h",
+    "mod/shared/code_settle.h",
+    "mod/shared/tests/"
+   ],
+   "module": "softlock",
    "pattern": true,
    "est": 45
   },

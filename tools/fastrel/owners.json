@@ -6,6 +6,7 @@
   "Nioh3CamKiProbe": ["mod/camki/"],
   "tools/menu": ["mod/overlay/"],
   "bossinsert": ["mod/training/boss_insert/"],
+  "enemyai": ["mod/training/boss_ai/aggro.h", "mod/training/boss_ai/boss_ai_cd.h"],
   "framemeter": ["mod/frame_meter/", "mod/negki_meter/"],
   "soulcores": ["mod/soul_cores/"],
   "stylemeter": ["mod/style_meter/", "mod/meterhost/"]
