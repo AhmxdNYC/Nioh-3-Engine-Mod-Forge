@@ -104,6 +104,41 @@ class DiscordNotifier:
             print(f"[discord_hook] warn: webhook post failed: {err}", flush=True)
             return False
 
+    def send_text(self, content: str) -> bool:
+        """Send plain copy-pasteable Discord markdown message(s) (chunked at 1950 chars)."""
+        if not self.url:
+            return False
+        text = (content or "").strip()
+        if not text:
+            return False
+        chunks, cur = [], ""
+        for line in text.splitlines(keepends=True):
+            if len(cur) + len(line) > 1950 and cur:
+                chunks.append(cur.rstrip())
+                cur = line
+            else:
+                cur += line
+        if cur.strip():
+            chunks.append(cur.rstrip())
+        ok = True
+        for i, chunk in enumerate(chunks):
+            if i:
+                time.sleep(0.5)
+            payload = json.dumps({"username": USERNAME, "content": chunk}).encode("utf-8")
+            req = urllib.request.Request(
+                self.url,
+                data=payload,
+                headers={"Content-Type": "application/json", "User-Agent": "Nioh3-ReleaseBot/1.0"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    ok = ok and (200 <= r.status < 300)
+            except (urllib.error.URLError, OSError) as err:
+                print(f"[discord_hook] warn: webhook text post failed: {err}", flush=True)
+                ok = False
+        return ok
+
     def notify_start(self, version: str, prev_version: str, publish: bool, info: dict, jobs: list,
                      reuse_forge: bool, updater_rebuilt: bool) -> bool:
         mode = "LIVE PUBLISH" if publish else "DRY RUN"
@@ -214,12 +249,6 @@ class DiscordNotifier:
             fields.append({"name": "Failure Reason", "value": f"```\n{_trim(error, 950)}\n```", "inline": False})
         fields.append({"name": "Stage Timings", "value": "```\n" + "\n".join(timing_lines) + "\n```", "inline": False})
 
-        if notes_path and notes_path.is_file():
-            notes_txt = notes_path.read_text(encoding="utf-8", errors="replace").strip()
-            fields.append({"name": "Patch Notes", "value": _trim(notes_txt, 1000), "inline": False})
-        elif news:
-            fields.append({"name": "Summary", "value": news, "inline": False})
-
         links = []
         if ok and publish:
             links.append(f"• [GitHub Release v{version}]({rel_url})")
@@ -230,7 +259,7 @@ class DiscordNotifier:
         if links:
             fields.append({"name": "Links", "value": "\n".join(links), "inline": False})
 
-        return self.send_embed(
+        sent = self.send_embed(
             title=title,
             color=color,
             description=news if ok else "Release halted before going live. Check the failed stage above.",
@@ -238,6 +267,12 @@ class DiscordNotifier:
             url=rel_url if (ok and publish) else run_url,
             footer=f"{PUBLIC_REPO} • Total time: {_fmt_min(total_min)}",
         )
+        if ok and notes_path and notes_path.is_file():
+            time.sleep(0.8)
+            notes_txt = notes_path.read_text(encoding="utf-8", errors="replace").strip()
+            msg = f"{notes_txt}\n\nDownload: {rel_url}"
+            sent = self.send_text(msg) and sent
+        return sent
 
 
 def _send_mock(url: str) -> int:
