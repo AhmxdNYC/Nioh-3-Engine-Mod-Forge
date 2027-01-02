@@ -1,6 +1,17 @@
 {
  "releases": [
   {
+   "tag": "v3.0.5",
+   "date": "2027-01-02",
+   "summary": "Enemy Encounters and Soft Lock are back",
+   "bullets": [
+    "Enemy Encounters (by Zack7214): coordinated group enemy AI that flanks and punishes openings, adaptive boss deflects, extra open-world spawns, dynamic wave ambushes, Second Wind revives, boss timing, and world codes",
+    "Soft Lock (by Zack7214): without lock-on, your attacks aim toward the enemy your stick points at, and a flick redirects the next hit to another target",
+    "Regular enemies tab in Training: summon regular enemies alongside bosses, with anchor/spot support"
+   ],
+   "reports": []
+  },
+  {
    "tag": "v3.0.4",
    "date": "2027-01-01",
    "summary": "On/off keys for mods, and switches against late houses",
