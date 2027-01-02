@@ -131,9 +131,11 @@ static void AiTick(void) {
     AI_STEP(RestTick(), "REST", (void)0)
     g_dlc_shut = N3DlcShutBits();
     AI_STEP(GuestTick(), "GUESTS", g_guest_n = 0)
+    AI_STEP(RfTick(), "REST place", (void)0)
     AI_STEP(JoTick(), "JAILER ONI", g_jo_bad = 9)
     AI_STEP(GgTick(), "GRUDGE SPIRITS", g_gr_bad = 9)
     AI_STEP(BsTick(), "BOSS SWAP", g_bs_bad = 9)
+    AI_STEP(RfEnd(), "REST place", (void)0)
     AI_STEP(RmTick(), "RED ATTACKS", g_rm_bad = 9)
     AI_STEP(FrTick(), "FIELD BOSSES", g_fr_at = 0; g_fr_live = 0)
     AI_STEP(BcSwaps(), "BOSS CURSE", g_bc_bad = 9)

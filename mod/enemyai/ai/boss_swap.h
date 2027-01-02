@@ -74,7 +74,7 @@ static __attribute__((noinline)) int BsPut(uint64_t w, const BsRow* r, BsSt* st,
         if (!on && have == r->was) { st->by = 0; return 0; }   // off costs one comparison
         const uint32_t to = BsWant(r, on, owned, on ? g_bs_has(r->now) : 0, on ? g_bs_has(r->alt) : 0, &why); if (!to) return 2; if (to == have) return 0;
         if (have != r->was && st->by != have) return 0;   // not written by us: its start actions are not known
-        if (*(volatile uint64_t*)w) return 2;
+        if (*(volatile uint64_t*)w) { if (r->field == 1) RfAsk(w, r->pid); return 2; }
         if (*(volatile uint8_t*)(w + 0x118)) { if (!Grva(0x1C1DF80)) return 2; ((void (*)(uint32_t, uint32_t))GrFn(0x1C1DF80))(have, r->pid); *(volatile uint8_t*)(w + 0x118) = 0; *(volatile uint8_t*)(w + 0x12B) = 0; }   // jailer.h: his files go back
         if (have == r->was) { st->act = *(volatile uint32_t*)(row + 0x64); st->act2 = *(volatile uint32_t*)(row + 0x68); }
         const int back = to == r->was; *(volatile uint32_t*)(row + 0x64) = back ? st->act : 0; *(volatile uint32_t*)(row + 0x68) = back ? st->act2 : 0;
@@ -88,9 +88,9 @@ static __attribute__((noinline)) uint64_t BsList(uint64_t* cnt) {   // the list 
     uint64_t reg = 0, arr = 0; const uint64_t c0 = HcMgr(); if (!c0 || !Rd64(c0 + 0x48, &reg) || !reg || !Rd64(reg, &arr) || !Rd64(reg + 8, cnt) || *cnt > 20000) return 0; return arr; }
 static __attribute__((noinline)) void BsTick(void) {   // the list is walked at a load, when it changes, and once a second
     static uint64_t a1, n1; static ULONGLONG t; static int used; const ULONGLONG now = GetTickCount64(); if (g_bs_bad > 3) return; const int on = g_bs_on && g_am_state && !AiSession(); if (on) used = 1; if (!used) return;
-    uint64_t cnt = 0; const uint64_t arr = BsList(&cnt); if (!arr || (arr == a1 && cnt == n1 && now - t < (AiLoading() || g_bs_wait ? 50u : 1000u))) return; a1 = arr; n1 = cnt; t = now;
+    uint64_t cnt = 0; const uint64_t arr = BsList(&cnt); if (!arr || (arr == a1 && cnt == n1 && !g_rf_now && now - t < (AiLoading() || g_bs_wait ? 50u : 1000u))) return; a1 = arr; n1 = cnt; t = now;
     const uint32_t owned = (N3OwnsDlcBit(8) == 1 ? 1u : 0u) | (N3OwnsDlcBit(9) == 1 ? 2u : 0u); int wait = 0; memset(g_bs_w, 0, sizeof g_bs_w);
     for (uint64_t k = 0; k < cnt; ++k) { uint32_t id = 0; uint64_t w = 0; if (!RxRd32(arr + k * 16, &id)) return; const int i = id ? BsFind(id) : -1, m = id && i < 0 ? BsMateOf(id) : -1; if ((i < 0 && m < 0) || !Rd64(arr + k * 16 + 8, &w) || !w) continue; if (m >= 0) { wait += BsPut(w, &kBsMate[m].r, &g_bsm[m], BsMateOn(m, on, owned), owned) == 2; continue; } g_bs_w[i] = w; wait += BsOne(w, i, on, owned) == 2; }
-    if (wait && wait != g_bs_wait) Log("BOSS SWAP: %d of them stand there already and change with the next rest", wait); g_bs_wait = wait;
+    if (wait && wait != g_bs_wait) Log("BOSS SWAP: %d of them stand there already and change with the next rest, in a mission when you have been away", wait); g_bs_wait = wait;
     if (g_bs_bad > 3) Log("BOSS SWAP: the list of placements is not as known: left alone"); }
 #endif
